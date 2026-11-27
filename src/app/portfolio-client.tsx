@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Lenis from "lenis";
+import ReelEmbed from "@/components/ReelEmbed";
 import YouTubeAutoplay, {
   YouTubeAutoplayProvider,
 } from "@/components/YouTubeAutoplay";
@@ -118,23 +119,6 @@ function ReelVideo({ reel }: { reel: ReelItem }) {
       />
       {playbackFailed ? <span className="reel-message">{reel.label}</span> : null}
     </div>
-  );
-}
-
-function ReelEmbed({ reel }: { reel: ReelItem }) {
-  if (reel.mp4) return <ReelVideo reel={reel} />;
-
-  return (
-    <iframe
-      className="reel-embed"
-      src={`https://www.instagram.com/reel/${reel.id}/embed`}
-      title={`${content.accessibility.reelVideoTitle} — ${reel.label}`}
-      loading="lazy"
-      scrolling="no"
-      frameBorder="0"
-      allowFullScreen
-      height="720"
-    />
   );
 }
 
@@ -264,14 +248,29 @@ function PortfolioContent() {
             </Reveal>
             <p>{content.reels.introduction}</p>
           </div>
-          <div className="reel-grid">
+          <div className="reel-carousel" aria-label={content.reels.heading}>
             {content.reels.items.map((reel) => (
-              <article className="reel-item" key={reel.id}>
-                <div className="reel-frame">
-                  <ReelEmbed reel={reel} />
-                </div>
-                <p>{reel.label}</p>
-              </article>
+              reel.mp4 ? (
+                <article className="reel-item" key={reel.id}>
+                  <div className="reel-embed-window reel-video-window">
+                    <ReelVideo reel={reel} />
+                  </div>
+                  <a
+                    className="reel-view-link"
+                    href={reel.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View on Instagram
+                  </a>
+                </article>
+              ) : (
+                <ReelEmbed
+                  key={reel.id}
+                  url={reel.url}
+                  className="reel-item"
+                />
+              )
             ))}
           </div>
         </section>

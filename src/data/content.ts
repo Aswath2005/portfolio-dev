@@ -112,6 +112,5 @@ export const content = {
   accessibility: {
     skipToContent: "Skip to content",
     workVideoTitle: "Film by Devadathan S B",
-    reelVideoTitle: "Instagram reel",
   },
 } as const;
