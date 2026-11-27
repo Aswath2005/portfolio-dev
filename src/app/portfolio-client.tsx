@@ -8,6 +8,54 @@ import MediaModal, { type ActiveMedia } from "@/components/MediaModal";
 import YouTubePoster from "@/components/YouTubePoster";
 import { content } from "@/data/content";
 
+function LoadingScreen() {
+  const [isVisible, setIsVisible] = useState(false);
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    setIsVisible(true);
+    const timer = window.setTimeout(
+      () => setIsVisible(false),
+      reducedMotion ? 250 : 1000,
+    );
+
+    return () => window.clearTimeout(timer);
+  }, [reducedMotion]);
+
+  return (
+    <AnimatePresence>
+      {isVisible && (
+        <motion.div
+          className="preloader"
+          role="status"
+          aria-label="Loading portfolio"
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: reducedMotion ? 0 : 0.4, ease: "easeInOut" }}
+        >
+          <div className="preloader-inner">
+            <div className="preloader-header">
+              <span className="preloader-wordmark">{content.identity.wordmark}</span>
+              <span>Portfolio / Kerala, India</span>
+            </div>
+            <div className="preloader-title-wrap">
+              <p>Light / Frame / Story</p>
+              <h2>{content.identity.name}</h2>
+            </div>
+            <div className="preloader-footer">
+              <span>Preparing the frame</span>
+              <span>f/1.4</span>
+            </div>
+            <div className="preloader-progress" aria-hidden="true">
+              <span />
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -381,6 +429,7 @@ function PortfolioContent({ year }: { year: number }) {
 
   return (
     <>
+      <LoadingScreen />
       <SmoothScroll />
       <a className="skip-link" href="#main">
         {content.accessibility.skipToContent}
