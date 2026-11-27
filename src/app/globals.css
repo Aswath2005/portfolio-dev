@@ -357,14 +357,15 @@ button:focus-visible {
   background: var(--surface);
 }
 
-.about-copy {
+.about-layout {
   display: grid;
-  grid-template-columns: minmax(150px, 0.65fr) minmax(0, 1fr);
-  column-gap: 11vw;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 0.9fr);
+  align-items: center;
+  gap: 8vw;
 }
 
 .about-copy h2 {
-  grid-row: span 2;
+  margin-bottom: 30px;
 }
 
 .about-copy > p {
@@ -400,6 +401,45 @@ button:focus-visible {
 .about-details dd {
   margin: 0;
   font-size: 11px;
+}
+
+.about-photos {
+  position: relative;
+  min-height: 570px;
+}
+
+.about-photo {
+  position: absolute;
+  overflow: hidden;
+  margin: 0;
+  background: var(--background);
+}
+
+.about-photo-primary {
+  top: 0;
+  right: 0;
+  width: 76%;
+  height: 86%;
+}
+
+.about-photo-secondary {
+  bottom: 0;
+  left: 0;
+  width: 48%;
+  height: 48%;
+  border: 8px solid var(--surface);
+}
+
+.about-photo img {
+  object-fit: cover;
+}
+
+.about-photo-primary img {
+  object-position: center 38%;
+}
+
+.about-photo-secondary img {
+  object-position: center 50%;
 }
 
 .reels-section {
@@ -665,13 +705,13 @@ button:focus-visible {
     text-align: right;
   }
 
-  .about-copy {
+  .about-layout {
     grid-template-columns: 1fr;
-    gap: 27px;
+    gap: 35px;
   }
 
   .about-copy h2 {
-    grid-row: auto;
+    margin-bottom: 23px;
   }
 
   .about-copy > p {
@@ -690,6 +730,22 @@ button:focus-visible {
 
   .about-details dd {
     font-size: 10px;
+  }
+
+  .about-photos {
+    min-height: 110vw;
+    max-height: 520px;
+  }
+
+  .about-photo-primary {
+    width: 76%;
+    height: 87%;
+  }
+
+  .about-photo-secondary {
+    width: 48%;
+    height: 49%;
+    border-width: 6px;
   }
 
   .reel-grid {

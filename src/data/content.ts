@@ -69,6 +69,16 @@ export const content = {
       { label: "Experience", value: "4 years" },
       { label: "Education", value: "1-year Diploma in Cinematography · 2022" },
     ],
+    photos: {
+      portrait: {
+        src: "/images/devadathan-portrait.jpeg",
+        alt: "Devadathan S B posing with a camera outdoors.",
+      },
+      filming: {
+        src: "/images/devadathan-filming.jpeg",
+        alt: "Devadathan S B holding a camera outdoors.",
+      },
+    },
   },
   reels: {
     heading: "Instagram reels",

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Lenis from "lenis";
@@ -220,18 +221,40 @@ function PortfolioContent() {
         </section>
 
         <section className="about-section section-shell" id="about" aria-labelledby="about-title">
-          <Reveal className="about-copy">
-            <h2 id="about-title">{content.about.heading}</h2>
-            <p>{content.about.paragraph}</p>
-            <dl className="about-details">
-              {content.about.details.map((detail) => (
-                <div key={detail.label}>
-                  <dt>{detail.label}</dt>
-                  <dd>{detail.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
+          <div className="about-layout">
+            <Reveal className="about-copy">
+              <h2 id="about-title">{content.about.heading}</h2>
+              <p>{content.about.paragraph}</p>
+              <dl className="about-details">
+                {content.about.details.map((detail) => (
+                  <div key={detail.label}>
+                    <dt>{detail.label}</dt>
+                    <dd>{detail.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Reveal>
+            <Reveal className="about-photos" delay={0.12}>
+              <figure className="about-photo about-photo-primary">
+                <Image
+                  src={content.about.photos.portrait.src}
+                  alt={content.about.photos.portrait.alt}
+                  fill
+                  sizes="(max-width: 760px) 72vw, 36vw"
+                  unoptimized
+                />
+              </figure>
+              <figure className="about-photo about-photo-secondary">
+                <Image
+                  src={content.about.photos.filming.src}
+                  alt={content.about.photos.filming.alt}
+                  fill
+                  sizes="(max-width: 760px) 43vw, 21vw"
+                  unoptimized
+                />
+              </figure>
+            </Reveal>
+          </div>
         </section>
 
         <section className="reels-section section-shell" id="reels" aria-labelledby="reels-title">
