@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Manrope, Space_Mono } from "next/font/google";
+import { Cormorant_Garamond, Inter, Space_Mono } from "next/font/google";
 import { content } from "@/data/content";
 import "./globals.css";
 
-const instrumentSerif = Instrument_Serif({
+const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["400"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-display",
   display: "swap",
 });
 
-const manrope = Manrope({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
@@ -43,6 +43,9 @@ export const metadata: Metadata = {
     description: content.metadata.description,
     images: [content.metadata.image],
   },
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({
@@ -53,7 +56,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${instrumentSerif.variable} ${manrope.variable} ${spaceMono.variable}`}
+        className={`${cormorantGaramond.variable} ${inter.variable} ${spaceMono.variable}`}
       >
         {children}
       </body>

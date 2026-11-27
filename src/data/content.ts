@@ -2,30 +2,90 @@ export type ReelItem = {
   id: string;
   url: string;
   label: string;
-  mp4?: string;
-  poster?: string;
+  poster: string;
+};
+
+export type FilmItem = {
+  id: string;
+  title: string;
+  subtitle?: string;
+  role: string;
+  year?: string;
+  description?: string;
+  credits?: string[];
+  behindTheScenes?: { src: string; alt: string }[];
 };
 
 const reelItems: ReelItem[] = [
-  { id: "DbswuFdyRnB", url: "https://www.instagram.com/reel/DbswuFdyRnB/", label: "Reel 01" },
-  { id: "DcGfhcjOBVH", url: "https://www.instagram.com/reel/DcGfhcjOBVH/", label: "Reel 02" },
-  { id: "DdMClN9hnQg", url: "https://www.instagram.com/reel/DdMClN9hnQg/", label: "Reel 03" },
-  { id: "DdWSutMubJx", url: "https://www.instagram.com/reel/DdWSutMubJx/", label: "Reel 04" },
-  { id: "Ddy2zDgOoIp", url: "https://www.instagram.com/reel/Ddy2zDgOoIp/", label: "Reel 05" },
-  { id: "DgPr1b8hSWl", url: "https://www.instagram.com/reel/DgPr1b8hSWl/", label: "Reel 06" },
+  {
+    id: "DbswuFdyRnB",
+    url: "https://www.instagram.com/reel/DbswuFdyRnB/",
+    label: "Reel 01",
+    poster: "/reels/reel-1.jpg",
+  },
+  {
+    id: "DcGfhcjOBVH",
+    url: "https://www.instagram.com/reel/DcGfhcjOBVH/",
+    label: "Reel 02",
+    poster: "/reels/reel-2.jpg",
+  },
+  {
+    id: "DdMClN9hnQg",
+    url: "https://www.instagram.com/reel/DdMClN9hnQg/",
+    label: "Reel 03",
+    poster: "/reels/reel-3.jpg",
+  },
+  {
+    id: "DdWSutMubJx",
+    url: "https://www.instagram.com/reel/DdWSutMubJx/",
+    label: "Reel 04",
+    poster: "/reels/reel-4.jpg",
+  },
+  {
+    id: "Ddy2zDgOoIp",
+    url: "https://www.instagram.com/reel/Ddy2zDgOoIp/",
+    label: "Reel 05",
+    poster: "/reels/reel-5.jpg",
+  },
+  {
+    id: "DgPr1b8hSWl",
+    url: "https://www.instagram.com/reel/DgPr1b8hSWl/",
+    label: "Reel 06",
+    poster: "/reels/reel-6.jpg",
+  },
+];
+
+const films: FilmItem[] = [
+  {
+    id: "vv44SvRtyVg",
+    title: "Oru Cliche Prem Kahani",
+    subtitle: "Malayalam romantic comedy short film",
+    role: "Cinematography",
+    year: "2025",
+    description:
+      "A Malayalam romantic comedy short film that promises to bring a fresh twist to the classic love story. The movie is a tale of love, laughter, and self-discovery with vibrant visuals, catchy music, and witty dialogue.",
+  },
+  {
+    id: "8iS1bQ3XNyM",
+    title: "ANANTHA",
+    subtitle: "Malayalam mythological mystery action short film",
+    role: "Director · Story & Screenplay",
+    year: "2026",
+  },
 ];
 
 export const content = {
   metadata: {
-    title: "Devadathan S B — Cinematographer, Director & Story writer",
+    title: "Devadathan S B — Cinematographer, Director & Story Writer",
     description:
-      "Portfolio of Devadathan S B, cinematographer, director and story writer.",
+      "The work and practice of Devadathan S B, cinematographer, director and story writer based in Kerala, India.",
     image: "/og-image.svg",
   },
   identity: {
     name: "Devadathan S B",
-    roles: "Cinematographer / Director / Story writer",
-    availability: "Available for freelance & collaborations",
+    wordmark: "DSB",
+    roles: "Cinematographer · Director · Story Writer",
+    availability: "Available for projects",
   },
   navigation: [
     { label: "Work", href: "#work" },
@@ -34,83 +94,82 @@ export const content = {
     { label: "Contact", href: "#contact" },
   ],
   hero: {
-    videoId: "8iS1bQ3XNyM",
     title: "Devadathan S B",
-    role: "Cinematographer / Director / Story writer",
-    viewWork: "View work",
-    contact: "Contact",
-    videoTitle: "ANANTHA — Cinematographer, Director & Story writer",
+    role: "Cinematographer · Director · Story Writer",
+    tagline: "Visuals that tell stories.",
+    introduction:
+      "Based in Kerala, India. Four years of experience across cinematography, direction and story writing.",
+    image: {
+      src: "/images/devadathan-filming.jpeg",
+      alt: "",
+    },
+    viewWork: "Explore work",
+    contact: "Get in touch",
+    scrollLabel: "Scroll to explore",
   },
   work: {
     heading: "Selected work",
-    introduction: "Films by Devadathan S B.",
-    films: [
-      {
-        id: "vv44SvRtyVg",
-        title: "[TITLE - CONFIRM]",
-        subtitle: "",
-        role: "Cinematography",
-        year: "[YEAR - CONFIRM]",
-      },
-      {
-        id: "8iS1bQ3XNyM",
-        title: "ANANTHA",
-        subtitle: "Malayalam mythological mystery action short film",
-        role: "Director · Story & Screenplay",
-        year: "2026",
-      },
-    ],
+    introduction:
+      "A selection of films and moving images. Open a project to view the film and available details.",
+    films,
   },
   about: {
-    heading: "About",
+    eyebrow: "A little about me",
+    heading: "Behind the lens",
     paragraph:
-      "Devadathan S B is a cinematographer, director and story writer with four years of experience. He completed a 1-year Diploma in Cinematography in 2022.",
+      "Devadathan S B is a cinematographer, director and story writer based in Kerala, India. He has four years of experience and completed a 1-year Diploma in Cinematography in 2022.",
     details: [
       { label: "Experience", value: "4 years" },
       { label: "Education", value: "1-year Diploma in Cinematography · 2022" },
+      { label: "Based in", value: "Kerala, India" },
     ],
-    photos: {
-      portrait: {
-        src: "/images/devadathan-portrait.jpeg",
-        alt: "Devadathan S B posing with a camera outdoors.",
-      },
-      filming: {
-        src: "/images/devadathan-filming.jpeg",
-        alt: "Devadathan S B holding a camera outdoors.",
-      },
+    photo: {
+      src: "/images/devadathan-portrait.jpeg",
+      alt: "Portrait of Devadathan S B outdoors.",
     },
   },
   reels: {
-    heading: "Instagram reels",
-    introduction: "Short-form work, published on Instagram.",
-    reducedMotionLabel: "Motion preview disabled",
+    eyebrow: "Short-form work",
+    heading: "Reels",
+    introduction: "A selection of work shared on Instagram.",
+    viewAllLabel: "View all on Instagram",
+    viewAllUrl: "https://www.instagram.com/reel/DbswuFdyRnB/",
+    closePlayerLabel: "Close reel player",
     items: reelItems,
   },
   contact: {
-    heading: "Get in touch",
-    introduction: "For freelance work, collaborations and enquiries.",
-    availability: "Available for freelance & collaborations",
+    eyebrow: "Available for freelance projects",
+    heading: "Have a story to tell?",
+    statement: "Let’s create something worth watching.",
+    introduction:
+      "For freelance work, collaborations and enquiries, get in touch.",
     email: "[EMAIL]",
     whatsapp: "[NUMBER]",
-    socials: [
-      {
-        label: "Instagram",
-        href: "https://www.instagram.com/reel/DbswuFdyRnB/",
-      },
-      {
-        label: "YouTube",
-        href: "https://www.youtube.com/watch?v=8iS1bQ3XNyM",
-      },
-    ],
+    instagram: {
+      label: "Instagram",
+      href: "https://www.instagram.com/reel/DbswuFdyRnB/",
+    },
+    youtube: {
+      label: "YouTube",
+      href: "https://www.youtube.com/watch?v=8iS1bQ3XNyM",
+    },
     labels: {
       email: "Email",
       whatsapp: "WhatsApp",
+      location: "Location",
     },
-    backToTop: "Back to top ↑",
-    footer: "Devadathan S B",
+    location: "Kerala, India",
   },
   accessibility: {
     skipToContent: "Skip to content",
-    workVideoTitle: "Film by Devadathan S B",
+    playFilm: "Play film",
+    playReel: "Play Instagram reel",
+    closeDialog: "Close dialog",
+  },
+  modal: {
+    filmEyebrow: "Selected film",
+    roleLabel: "Role",
+    yearLabel: "Year",
+    creditsLabel: "Credits",
   },
 } as const;

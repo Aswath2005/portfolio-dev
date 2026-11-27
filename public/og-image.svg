@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#0b0b0d"/>
-  <path d="M72 72h1056v486H72z" fill="#141418" stroke="#fff" stroke-opacity=".08"/>
-  <path d="M112 181h72" stroke="#D7381E" stroke-width="3"/>
-  <text x="112" y="237" fill="#9a978f" font-family="monospace" font-size="16" letter-spacing="2">CINEMATOGRAPHER / DIRECTOR / STORY WRITER</text>
-  <text x="103" y="355" fill="#f4f2ee" font-family="Arial,sans-serif" font-size="91" font-weight="600" letter-spacing="-5">Devadathan S B</text>
-  <path d="M112 430h976" stroke="#fff" stroke-opacity=".08"/>
-  <text x="112" y="484" fill="#9a978f" font-family="monospace" font-size="15" letter-spacing="1">SELECTED FILMS · ABOUT · CONTACT</text>
+  <rect width="1200" height="630" fill="#171717"/>
+  <path d="M72 72h1056v486H72z" fill="#202020" stroke="#F2EEE7" stroke-opacity=".12"/>
+  <path d="M112 176h64" stroke="#A99A80" stroke-width="2"/>
+  <text x="112" y="224" fill="#A7A198" font-family="Arial,sans-serif" font-size="16" letter-spacing="3">CINEMATOGRAPHER · DIRECTOR · STORY WRITER</text>
+  <text x="107" y="354" fill="#F2EEE7" font-family="Georgia,serif" font-size="108" font-weight="400" letter-spacing="-4">Devadathan S B</text>
+  <path d="M112 430h976" stroke="#F2EEE7" stroke-opacity=".12"/>
+  <text x="112" y="482" fill="#A7A198" font-family="Arial,sans-serif" font-size="15" letter-spacing="2">SELECTED WORK · KERALA, INDIA</text>
 </svg>

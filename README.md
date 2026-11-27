@@ -15,6 +15,8 @@ Create the deployable static site with `npm run build`. The exported site is wri
 
 All editable portfolio copy, film details, social links and contact details are in [`src/data/content.ts`](./src/data/content.ts). Replace bracketed values only after confirming them with Devadathan.
 
-YouTube players load only while at least half visible, and only one player runs at a time. Reel items use Instagram embeds unless an `mp4` path is added to that reel in the content file; optional MP4 previews pause outside the viewport.
+Project thumbnails load first. Selecting a project opens a dialog with the available details; the film link opens directly on YouTube. Instagram reels use locally stored poster images and load a single Instagram iframe in place when selected.
 
-Instagram reel embeds are cropped inside their cards. If Instagram's header or footer peeks through, adjust `cropTop`, iframe height, and the iframe `width`/`left` crop in `src/components/ReelEmbed.tsx`.
+Reel poster images live in `public/reels/` and are referenced by each item in `src/data/content.ts`. Replace them with approved stills using the same paths and filenames. The reel iframe is cropped inside its card; if Instagram's header or caption appears, adjust its offset and dimensions for `.reel-frame iframe` in `src/app/globals.css`.
+
+The static export uses `next/image` with unoptimized local assets, so image optimization is handled by the provided, reasonably sized image files rather than a runtime image service.

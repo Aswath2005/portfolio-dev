@@ -1,20 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Lenis from "lenis";
-import ReelEmbed from "@/components/ReelEmbed";
-import YouTubeAutoplay, {
-  YouTubeAutoplayProvider,
-} from "@/components/YouTubeAutoplay";
-import { content, type ReelItem } from "@/data/content";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import MediaModal, { type ActiveMedia } from "@/components/MediaModal";
+import YouTubePoster from "@/components/YouTubePoster";
+import { content } from "@/data/content";
 
 function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+    const lenis = new Lenis({ duration: 1, smoothWheel: true });
     let frame = 0;
     const raf = (time: number) => {
       lenis.raf(time);
@@ -36,7 +34,7 @@ function Reveal({
   className,
   delay = 0,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
   delay?: number;
 }) {
@@ -48,7 +46,7 @@ function Reveal({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.18 }}
       transition={{
-        duration: reducedMotion ? 0 : 0.6,
+        duration: reducedMotion ? 0 : 0.55,
         delay,
         ease: [0.22, 1, 0.36, 1],
       }}
@@ -58,270 +56,356 @@ function Reveal({
   );
 }
 
-function ReelVideo({ reel }: { reel: ReelItem }) {
-  const src = reel.mp4;
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [inView, setInView] = useState(false);
-  const reducedMotion = useReducedMotion();
-  const [playbackFailed, setPlaybackFailed] = useState(false);
+function Navigation() {
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const element = videoRef.current;
-    if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setInView(false);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= 0.5),
-      { threshold: [0, 0.5, 1] },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
+    const updateScrollState = () => setScrolled(window.scrollY > 24);
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
   }, []);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (!inView || reducedMotion) {
-      video.pause();
-      return;
-    }
+  return (
+    <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
+      <a className="wordmark" href="#top" aria-label={`${content.identity.name} — home`}>
+        {content.identity.wordmark}
+      </a>
+      <p className="availability">
+        <span aria-hidden="true" />
+        {content.identity.availability}
+      </p>
+      <nav className="main-nav" aria-label="Main navigation">
+        {content.navigation.map((item) => (
+          <a key={item.href} href={item.href}>
+            {item.label}
+          </a>
+        ))}
+      </nav>
+    </header>
+  );
+}
 
-    void video.play().catch(() => setPlaybackFailed(true));
-  }, [inView, reducedMotion]);
+function Hero() {
+  const reducedMotion = useReducedMotion();
 
-  if (!src) return null;
+  return (
+    <section className="hero-section" id="top" aria-labelledby="hero-title">
+      <motion.div
+        className="hero-background"
+        initial={reducedMotion ? false : { scale: 1.035 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: reducedMotion ? 0 : 1.4, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <Image
+          src={content.hero.image.src}
+          alt={content.hero.image.alt}
+          fill
+          priority
+          sizes="100vw"
+          unoptimized
+        />
+      </motion.div>
+      <div className="hero-overlay" />
+      <div className="hero-content">
+        <Reveal>
+          <p className="hero-role">{content.hero.role}</p>
+          <h1 id="hero-title">{content.hero.title}</h1>
+          <p className="hero-tagline">{content.hero.tagline}</p>
+          <p className="hero-introduction">{content.hero.introduction}</p>
+          <div className="hero-actions">
+            <a className="button button-primary" href="#work">
+              {content.hero.viewWork}
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a className="button button-outline" href="#contact">
+              {content.hero.contact}
+            </a>
+          </div>
+        </Reveal>
+      </div>
+      <a className="hero-scroll" href="#work">
+        <span>{content.hero.scrollLabel}</span>
+        <i aria-hidden="true" />
+      </a>
+    </section>
+  );
+}
 
-  if (reducedMotion) {
-    return reel.poster ? (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img className="reel-poster" src={reel.poster} alt={reel.label} />
-    ) : (
-      <div className="reel-static" aria-label={reel.label}>
-        {content.reels.reducedMotionLabel}
+function WorkSection({ onSelect }: { onSelect: (media: ActiveMedia) => void }) {
+  return (
+    <section className="work-section section-shell" id="work" aria-labelledby="work-title">
+      <div className="section-heading">
+        <Reveal>
+          <p className="eyebrow">On screen</p>
+          <h2 id="work-title">{content.work.heading}</h2>
+        </Reveal>
+        <p>{content.work.introduction}</p>
+      </div>
+      <div className="projects-grid">
+        {content.work.films.map((film, index) => (
+          <Reveal
+            className={`project-reveal project-reveal-${index + 1}`}
+            key={film.id}
+            delay={index * 0.08}
+          >
+            <button
+              type="button"
+              className="project-card"
+              onClick={() => onSelect({ type: "film", item: film })}
+              aria-haspopup="dialog"
+              aria-label={`${film.title}, ${film.role}${film.year ? `, ${film.year}` : ""}`}
+            >
+              <span className="project-image">
+                <YouTubePoster id={film.id} title={film.title} />
+                <span className="project-open" aria-hidden="true">↗</span>
+              </span>
+              <span className="project-caption">
+                <span>
+                  <span className="project-title">{film.title}</span>
+                  {film.subtitle ? <span className="project-subtitle">{film.subtitle}</span> : null}
+                </span>
+                <span className="project-meta">
+                  <span>{film.role}</span>
+                  {film.year ? <span>{film.year}</span> : null}
+                </span>
+              </span>
+            </button>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function AboutSection() {
+  return (
+    <section className="about-section" id="about" aria-labelledby="about-title">
+      <div className="about-layout section-shell">
+        <Reveal className="about-image">
+          <Image
+            src={content.about.photo.src}
+            alt={content.about.photo.alt}
+            fill
+            sizes="(max-width: 760px) 100vw, 42vw"
+            unoptimized
+          />
+        </Reveal>
+        <Reveal className="about-copy" delay={0.1}>
+          <p className="eyebrow">{content.about.eyebrow}</p>
+          <h2 id="about-title">{content.about.heading}</h2>
+          <p className="about-description">{content.about.paragraph}</p>
+          <dl className="about-details">
+            {content.about.details.map((detail) => (
+              <div key={detail.label}>
+                <dt>{detail.label}</dt>
+                <dd>{detail.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function ReelCard({
+  reel,
+  active,
+  onPlay,
+  onClose,
+}: {
+  reel: (typeof content.reels.items)[number];
+  active: boolean;
+  onPlay: () => void;
+  onClose: () => void;
+}) {
+  if (active) {
+    return (
+      <div className="reel-card">
+        <div className="reel-frame">
+          <iframe
+            src={`https://www.instagram.com/reel/${reel.id}/embed/?autoplay=1`}
+            title={`${content.accessibility.playReel}: ${reel.label}`}
+            loading="eager"
+            scrolling="no"
+            frameBorder="0"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+          />
+          <button
+            type="button"
+            className="reel-close"
+            aria-label={content.reels.closePlayerLabel}
+            onClick={onClose}
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <span className="reel-caption">{reel.label}</span>
       </div>
     );
   }
 
   return (
-    <div className="reel-video-wrap">
-      <video
-        ref={videoRef}
-        src={src}
-        poster={reel.poster}
-        muted
-        loop
-        playsInline
-        autoPlay={inView && !playbackFailed}
-        preload="metadata"
-        aria-label={reel.label}
-      />
-      {playbackFailed ? <span className="reel-message">{reel.label}</span> : null}
-    </div>
+    <button
+      type="button"
+      className="reel-card"
+      onClick={onPlay}
+      aria-label={`${content.accessibility.playReel}: ${reel.label}`}
+    >
+      <span className="reel-image">
+        <Image
+          src={reel.poster}
+          alt=""
+          fill
+          sizes="(max-width: 760px) 75vw, (max-width: 1080px) 33vw, 25vw"
+          unoptimized
+        />
+        <span className="reel-play" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M8 5.5v13l10-6.5z" />
+          </svg>
+        </span>
+      </span>
+      <span className="reel-caption">{reel.label}</span>
+    </button>
   );
 }
 
-function PortfolioContent() {
+function ReelsSection() {
+  const [activeReelId, setActiveReelId] = useState<string | null>(null);
+
+  return (
+    <section className="reels-section section-shell" id="reels" aria-labelledby="reels-title">
+      <div className="section-heading reels-heading">
+        <Reveal>
+          <p className="eyebrow">{content.reels.eyebrow}</p>
+          <h2 id="reels-title">{content.reels.heading}</h2>
+        </Reveal>
+        <div className="reels-intro">
+          <p>{content.reels.introduction}</p>
+          <a href={content.reels.viewAllUrl} target="_blank" rel="noopener noreferrer">
+            {content.reels.viewAllLabel} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+      <div className="reel-grid">
+        {content.reels.items.map((reel, index) => (
+          <Reveal key={reel.id} delay={(index % 3) * 0.06}>
+            <ReelCard
+              reel={reel}
+              active={activeReelId === reel.id}
+              onPlay={() => setActiveReelId(reel.id)}
+              onClose={() => setActiveReelId(null)}
+            />
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function isPlaceholder(value: string) {
+  return /^\[[^\]]+\]$/.test(value);
+}
+
+function ContactSection({ year }: { year: number }) {
+  const hasEmail = !isPlaceholder(content.contact.email);
+  const phoneDigits = content.contact.whatsapp.replace(/\D/g, "");
+  const hasWhatsApp = !isPlaceholder(content.contact.whatsapp) && phoneDigits.length > 0;
+
+  return (
+    <footer className="contact-section" id="contact" aria-labelledby="contact-title">
+      <div className="contact-shell section-shell">
+        <Reveal className="contact-intro">
+          <p className="eyebrow">{content.contact.eyebrow}</p>
+          <h2 id="contact-title">{content.contact.heading}</h2>
+          <p className="contact-statement">{content.contact.statement}</p>
+          <p className="contact-description">{content.contact.introduction}</p>
+        </Reveal>
+        <div className="contact-bottom">
+          <div className="contact-details">
+            <div>
+              <span>{content.contact.labels.email}</span>
+              {hasEmail ? (
+                <a href={`mailto:${content.contact.email}`}>{content.contact.email}</a>
+              ) : (
+                <p>{content.contact.email}</p>
+              )}
+            </div>
+            <div>
+              <span>{content.contact.labels.whatsapp}</span>
+              {hasWhatsApp ? (
+                <a href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener noreferrer">
+                  {content.contact.whatsapp}
+                </a>
+              ) : (
+                <p>{content.contact.whatsapp}</p>
+              )}
+            </div>
+            <div>
+              <span>{content.contact.labels.location}</span>
+              <p>{content.contact.location}</p>
+            </div>
+          </div>
+          <div className="social-links">
+            {[content.contact.instagram, content.contact.youtube].map((social) => (
+              <a href={social.href} key={social.label} target="_blank" rel="noopener noreferrer">
+                {social.label}
+                <span aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <div className="contact-footer">
+          <div>
+            <span>{content.identity.name}</span>
+            <span>{content.identity.roles}</span>
+          </div>
+          <nav aria-label="Footer navigation">
+            {content.navigation.map((item) => (
+              <a href={item.href} key={item.href}>{item.label}</a>
+            ))}
+          </nav>
+          <span>© {year}</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function PortfolioContent({ year }: { year: number }) {
+  const [activeMedia, setActiveMedia] = useState<ActiveMedia | null>(null);
+  const closeMedia = useCallback(() => setActiveMedia(null), []);
+
   return (
     <>
       <SmoothScroll />
       <a className="skip-link" href="#main">
         {content.accessibility.skipToContent}
       </a>
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label={`${content.identity.name} — home`}>
-          {content.identity.name}
-        </a>
-        <nav className="main-nav" aria-label="Main navigation">
-          {content.navigation.map((item) => (
-            <a key={item.href} href={item.href}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-      </header>
-
+      <Navigation />
       <main id="main">
-        <section className="hero-section" id="top" aria-labelledby="hero-title">
-          <div className="hero-media" aria-hidden="true">
-            <YouTubeAutoplay
-              id={content.hero.videoId}
-              title={content.hero.videoTitle}
-              controls={false}
-              useSaveDataFallback
-              className="hero-video-frame"
-            />
-            <div className="hero-overlay" />
-          </div>
-          <div className="hero-content">
-            <Reveal>
-              <p className="hero-role">{content.hero.role}</p>
-              <h1 id="hero-title">{content.hero.title}</h1>
-              <div className="hero-actions">
-                <a className="button button-primary" href="#work">
-                  {content.hero.viewWork}
-                </a>
-                <a className="button button-outline" href="#contact">
-                  {content.hero.contact}
-                </a>
-              </div>
-            </Reveal>
-          </div>
-          <a className="hero-scroll" href="#work" aria-label={content.hero.viewWork}>
-            <span />
-          </a>
-        </section>
-
-        <section className="work-section section-shell" id="work" aria-labelledby="work-title">
-          <div className="section-heading">
-            <Reveal>
-              <h2 id="work-title">{content.work.heading}</h2>
-            </Reveal>
-            <p>{content.work.introduction}</p>
-          </div>
-          <div className="film-list">
-            {content.work.films.map((film, index) => (
-              <Reveal key={film.id} delay={index * 0.08}>
-                <article className="film-entry">
-                  <YouTubeAutoplay
-                    id={film.id}
-                    title={`${film.title} — ${content.accessibility.workVideoTitle}`}
-                    controls
-                    className="film-player"
-                  />
-                  <div className="film-caption">
-                    <div className="film-title-wrap">
-                      <h3>{film.title}</h3>
-                      {film.subtitle ? <p>{film.subtitle}</p> : null}
-                    </div>
-                    <p className="film-role">{film.role}</p>
-                    {film.year ? <p className="film-year">{film.year}</p> : null}
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        <section className="about-section section-shell" id="about" aria-labelledby="about-title">
-          <div className="about-layout">
-            <Reveal className="about-copy">
-              <h2 id="about-title">{content.about.heading}</h2>
-              <p>{content.about.paragraph}</p>
-              <dl className="about-details">
-                {content.about.details.map((detail) => (
-                  <div key={detail.label}>
-                    <dt>{detail.label}</dt>
-                    <dd>{detail.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Reveal>
-            <Reveal className="about-photos" delay={0.12}>
-              <figure className="about-photo about-photo-primary">
-                <Image
-                  src={content.about.photos.portrait.src}
-                  alt={content.about.photos.portrait.alt}
-                  fill
-                  sizes="(max-width: 760px) 72vw, 36vw"
-                  unoptimized
-                />
-              </figure>
-              <figure className="about-photo about-photo-secondary">
-                <Image
-                  src={content.about.photos.filming.src}
-                  alt={content.about.photos.filming.alt}
-                  fill
-                  sizes="(max-width: 760px) 43vw, 21vw"
-                  unoptimized
-                />
-              </figure>
-            </Reveal>
-          </div>
-        </section>
-
-        <section className="reels-section section-shell" id="reels" aria-labelledby="reels-title">
-          <div className="section-heading">
-            <Reveal>
-              <h2 id="reels-title">{content.reels.heading}</h2>
-            </Reveal>
-            <p>{content.reels.introduction}</p>
-          </div>
-          <div className="reel-carousel" aria-label={content.reels.heading}>
-            {content.reels.items.map((reel) => (
-              reel.mp4 ? (
-                <article className="reel-item" key={reel.id}>
-                  <div className="reel-embed-window reel-video-window">
-                    <ReelVideo reel={reel} />
-                  </div>
-                  <a
-                    className="reel-view-link"
-                    href={reel.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View on Instagram
-                  </a>
-                </article>
-              ) : (
-                <ReelEmbed
-                  key={reel.id}
-                  url={reel.url}
-                  className="reel-item"
-                />
-              )
-            ))}
-          </div>
-        </section>
-
-        <footer className="contact-section" id="contact" aria-labelledby="contact-title">
-          <div className="contact-shell">
-            <Reveal className="contact-intro">
-              <p className="eyebrow">{content.contact.availability}</p>
-              <h2 id="contact-title">{content.contact.heading}</h2>
-              <p>{content.contact.introduction}</p>
-            </Reveal>
-            <div className="contact-bottom">
-              <div className="contact-details">
-                <div>
-                  <span>{content.contact.labels.email}</span>
-                  <p>{content.contact.email}</p>
-                </div>
-                <div>
-                  <span>{content.contact.labels.whatsapp}</span>
-                  <p>{content.contact.whatsapp}</p>
-                </div>
-              </div>
-              <div className="social-links">
-                {content.contact.socials.map((social) => (
-                  <a
-                    href={social.href}
-                    key={social.label}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {social.label}
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div className="contact-footer">
-              <span>{content.contact.footer}</span>
-              <a href="#top">{content.contact.backToTop}</a>
-            </div>
-          </div>
-        </footer>
+        <Hero />
+        <WorkSection onSelect={setActiveMedia} />
+        <AboutSection />
+        <ReelsSection />
+        <ContactSection year={year} />
       </main>
+      <AnimatePresence>
+        {activeMedia ? (
+          <MediaModal
+            key={`${activeMedia.type}-${activeMedia.item.id}`}
+            media={activeMedia}
+            onClose={closeMedia}
+          />
+        ) : null}
+      </AnimatePresence>
     </>
   );
 }
 
-export default function PortfolioClient() {
-  return (
-    <YouTubeAutoplayProvider>
-      <PortfolioContent />
-    </YouTubeAutoplayProvider>
-  );
+export default function PortfolioClient({ year }: { year: number }) {
+  return <PortfolioContent year={year} />;
 }

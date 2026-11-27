@@ -1,5 +1,5 @@
 import PortfolioClient from "./portfolio-client";
 
 export default function Home() {
-  return <PortfolioClient />;
+  return <PortfolioClient year={new Date().getFullYear()} />;
 }
