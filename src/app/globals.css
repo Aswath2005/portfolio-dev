@@ -193,6 +193,7 @@ button:focus-visible {
   font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .availability span {
@@ -309,17 +310,24 @@ button:focus-visible {
   object-fit: cover;
   object-position: center 45%;
   opacity: 0.82;
-  filter: blur(1.5px) brightness(0.78) saturate(0.78);
+  filter: blur(1px) brightness(0.9) saturate(0.86);
   transform: scale(1.04);
 }
 
 .hero-overlay {
-  background: linear-gradient(
-    90deg,
-    rgba(var(--background-rgb), 0.72) 0%,
-    rgba(var(--background-rgb), 0.48) 52%,
-    rgba(var(--background-rgb), 0.3) 100%
-  ), linear-gradient(0deg, rgba(var(--background-rgb), 0.72) 0%, rgba(var(--background-rgb), 0.12) 66%);
+  background:
+    linear-gradient(
+      90deg,
+      rgba(var(--background-rgb), 0.48) 0%,
+      rgba(var(--background-rgb), 0.28) 55%,
+      rgba(var(--background-rgb), 0.12) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(var(--background-rgb), 0.62) 0%,
+      rgba(var(--background-rgb), 0.18) 45%,
+      rgba(var(--background-rgb), 0.04) 100%
+    );
 }
 
 .hero-content {
@@ -343,19 +351,19 @@ button:focus-visible {
 
 .hero-content h1 {
   max-width: 1200px;
-  margin: 12px 0 0 -7px;
+  margin: 12px 0 0 -5px;
   font-family: var(--font-display);
-  font-size: clamp(88px, 13.5vw, 190px);
+  font-size: clamp(82px, 13vw, 184px);
   font-weight: 500;
-  letter-spacing: -0.065em;
-  line-height: 0.76;
+  letter-spacing: -0.055em;
+  line-height: 0.82;
   text-shadow: 0 3px 30px rgba(var(--background-rgb), 0.48);
 }
 
 .hero-tagline {
-  margin: 31px 0 0;
+  margin: 27px 0 0;
   font-family: var(--font-display);
-  font-size: clamp(25px, 3.2vw, 39px);
+  font-size: clamp(25px, 3.3vw, 40px);
   line-height: 1.1;
   text-shadow: 0 2px 18px rgba(var(--background-rgb), 0.5);
 }
@@ -364,8 +372,8 @@ button:focus-visible {
   max-width: 430px;
   margin: 15px 0 0;
   color: rgba(var(--text-rgb), 0.78);
-  font-size: 12px;
-  line-height: 1.8;
+  font-size: 13px;
+  line-height: 1.7;
 }
 
 .hero-actions {
@@ -377,13 +385,13 @@ button:focus-visible {
 
 .button {
   display: inline-flex;
-  min-height: 47px;
+  min-height: 50px;
   align-items: center;
   justify-content: center;
-  gap: 22px;
-  padding: 0 19px;
+  gap: 18px;
+  padding: 0 22px;
   border: 1px solid transparent;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -402,6 +410,8 @@ button:focus-visible {
 .button-outline {
   border-color: rgba(var(--text-rgb), 0.4);
   color: var(--text);
+  background: rgba(var(--background-rgb), 0.16);
+  backdrop-filter: blur(6px);
 }
 
 .button-outline:hover {
@@ -418,7 +428,7 @@ button:focus-visible {
   align-items: center;
   gap: 13px;
   color: rgba(var(--text-rgb), 0.72);
-  font-size: 8px;
+  font-size: 9px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
@@ -743,6 +753,7 @@ button:focus-visible {
   position: relative;
   min-height: 660px;
   overflow: hidden;
+  border: 1px solid var(--border);
   background: var(--background);
   aspect-ratio: 0.78;
 }
@@ -789,7 +800,7 @@ button:focus-visible {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 25px 32px;
-  margin: 48px 0 0;
+  margin: 36px 0 0;
   padding-top: 21px;
   border-top: 1px solid var(--border);
 }
@@ -814,7 +825,7 @@ button:focus-visible {
 
 .about-details dd {
   margin: 0;
-  font-size: 11px;
+  font-size: clamp(12px, 0.95vw, 14px);
   line-height: 1.6;
 }
 
@@ -1473,10 +1484,24 @@ button:focus-visible {
   }
 
   .site-header {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto auto;
     min-height: 66px;
     padding-inline: 20px;
     background: linear-gradient(180deg, rgba(var(--background-rgb), 0.86), rgba(var(--background-rgb), 0.2));
+  }
+
+  .availability {
+    display: flex;
+    gap: 6px;
+    margin-right: 12px;
+    font-size: 7.5px;
+    letter-spacing: 0.07em;
+  }
+
+  .availability span {
+    width: 5px;
+    height: 5px;
+    flex: none;
   }
 
   .site-header.is-menu-open {
@@ -1577,12 +1602,14 @@ button:focus-visible {
   }
 
   .hero-overlay {
-    background: linear-gradient(
-      0deg,
-      rgba(var(--background-rgb), 0.76) 0%,
-      rgba(var(--background-rgb), 0.52) 56%,
-      rgba(var(--background-rgb), 0.34) 100%
-    );
+    background:
+      linear-gradient(90deg, rgba(var(--background-rgb), 0.28), transparent 90%),
+      linear-gradient(
+        0deg,
+        rgba(var(--background-rgb), 0.7) 0%,
+        rgba(var(--background-rgb), 0.4) 48%,
+        rgba(var(--background-rgb), 0.16) 100%
+      );
   }
 
   .hero-content {
@@ -1594,7 +1621,7 @@ button:focus-visible {
     margin-left: -3px;
     max-width: 100%;
     font-size: clamp(38px, 11.5vw, 62px);
-    letter-spacing: -0.075em;
+    letter-spacing: -0.055em;
     line-height: 0.9;
     white-space: nowrap;
   }
@@ -1630,6 +1657,7 @@ button:focus-visible {
   .hero-scroll {
     right: 20px;
     bottom: 20px;
+    font-size: 8px;
   }
 
   .section-shell {
@@ -1831,7 +1859,7 @@ button:focus-visible {
     .hero-actions .button {
       gap: 8px;
       padding-inline: 10px;
-      font-size: 8px;
+      font-size: 9px;
     }
 
     .featured-film-title {
@@ -1967,6 +1995,13 @@ button:focus-visible {
 
   .wordmark {
     font-size: 20px;
+  }
+
+  .availability {
+    gap: 5px;
+    margin-right: 8px;
+    font-size: 8px;
+    letter-spacing: 0.04em;
   }
 
   .hero-role {
