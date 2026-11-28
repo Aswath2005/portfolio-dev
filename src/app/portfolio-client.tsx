@@ -3,10 +3,13 @@
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Lenis from "lenis";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import MediaModal, { type ActiveMedia } from "@/components/MediaModal";
 import YouTubePoster from "@/components/YouTubePoster";
 import { content } from "@/data/content";
+
+const PRELOADER_DURATION_MS = 2000;
+const PRELOADER_EXIT_DURATION_MS = 400;
 
 function LoadingScreen() {
   const [isVisible, setIsVisible] = useState(false);
@@ -16,7 +19,7 @@ function LoadingScreen() {
     setIsVisible(true);
     const timer = window.setTimeout(
       () => setIsVisible(false),
-      reducedMotion ? 250 : 1000,
+      reducedMotion ? 250 : PRELOADER_DURATION_MS - PRELOADER_EXIT_DURATION_MS,
     );
 
     return () => window.clearTimeout(timer);
@@ -31,23 +34,18 @@ function LoadingScreen() {
           aria-label="Loading portfolio"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: reducedMotion ? 0 : 0.4, ease: "easeInOut" }}
+          transition={{
+            duration: reducedMotion ? 0 : PRELOADER_EXIT_DURATION_MS / 1000,
+            ease: "easeInOut",
+          }}
         >
           <div className="preloader-inner">
-            <div className="preloader-header">
-              <span className="preloader-wordmark">{content.identity.wordmark}</span>
-              <span>Portfolio / Kerala, India</span>
-            </div>
-            <div className="preloader-title-wrap">
-              <p>Light / Frame / Story</p>
+            <div className="preloader-copy">
               <h2>{content.identity.name}</h2>
-            </div>
-            <div className="preloader-footer">
-              <span>Preparing the frame</span>
-              <span>f/1.4</span>
-            </div>
-            <div className="preloader-progress" aria-hidden="true">
-              <span />
+              <p>{content.hero.tagline}</p>
+              <div className="preloader-progress" aria-hidden="true">
+                <span />
+              </div>
             </div>
           </div>
         </motion.div>
@@ -106,6 +104,8 @@ function Reveal({
 
 function Navigation() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const updateScrollState = () => setScrolled(window.scrollY > 24);
@@ -114,8 +114,34 @@ function Navigation() {
     return () => window.removeEventListener("scroll", updateScrollState);
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    const closeOnDesktopResize = () => {
+      if (window.innerWidth > 760) setMenuOpen(false);
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("resize", closeOnDesktopResize);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("resize", closeOnDesktopResize);
+    };
+  }, [menuOpen]);
+
   return (
-    <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
+    <header
+      className={`site-header${scrolled ? " is-scrolled" : ""}${menuOpen ? " is-menu-open" : ""}`}
+    >
       <a className="wordmark" href="#top" aria-label={`${content.identity.name} — home`}>
         {content.identity.wordmark}
       </a>
@@ -123,9 +149,25 @@ function Navigation() {
         <span aria-hidden="true" />
         {content.identity.availability}
       </p>
-      <nav className="main-nav" aria-label="Main navigation">
+      <button
+        ref={menuButtonRef}
+        type="button"
+        className={`mobile-menu-toggle${menuOpen ? " is-open" : ""}`}
+        aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+        aria-expanded={menuOpen}
+        aria-controls="main-navigation"
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        <span aria-hidden="true" />
+        <span aria-hidden="true" />
+      </button>
+      <nav
+        className={`main-nav${menuOpen ? " is-open" : ""}`}
+        id="main-navigation"
+        aria-label="Main navigation"
+      >
         {content.navigation.map((item) => (
-          <a key={item.href} href={item.href}>
+          <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
             {item.label}
           </a>
         ))}
@@ -180,12 +222,59 @@ function Hero() {
   );
 }
 
+function FeaturedFilmSection({
+  onSelect,
+}: {
+  onSelect: (media: ActiveMedia) => void;
+}) {
+  const film = content.work.films[0];
+
+  return (
+    <section
+      className="featured-film-section section-shell"
+      aria-labelledby="featured-film-title"
+    >
+      <div className="featured-film-heading">
+        <p className="eyebrow">{content.work.featuredLabel}</p>
+        <p>{film.year}</p>
+      </div>
+      <button
+        type="button"
+        className="featured-film"
+        onClick={() => onSelect({ type: "film", item: film })}
+        aria-haspopup="dialog"
+        aria-label={`${content.work.featuredAction}: ${film.title}`}
+      >
+        <span className="featured-film-image">
+          <YouTubePoster id={film.id} title={film.title} priority />
+          <span className="featured-film-overlay" />
+          <span className="featured-film-copy">
+            <span className="featured-film-kicker">{film.role} / {film.year}</span>
+            <span className="featured-film-title" id="featured-film-title">
+              {film.title}
+            </span>
+            <span className="featured-film-action">
+              {content.work.featuredAction}
+              <span aria-hidden="true">↗</span>
+            </span>
+          </span>
+          <span className="featured-film-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M8 5.5v13l10-6.5z" />
+            </svg>
+          </span>
+        </span>
+      </button>
+    </section>
+  );
+}
+
 function WorkSection({ onSelect }: { onSelect: (media: ActiveMedia) => void }) {
   return (
     <section className="work-section section-shell" id="work" aria-labelledby="work-title">
       <div className="section-heading">
         <Reveal>
-          <p className="eyebrow">On screen</p>
+          <p className="eyebrow">04 / On screen</p>
           <h2 id="work-title">{content.work.heading}</h2>
         </Reveal>
         <p>{content.work.introduction}</p>
@@ -243,6 +332,10 @@ function AboutSection() {
           <p className="eyebrow">{content.about.eyebrow}</p>
           <h2 id="about-title">{content.about.heading}</h2>
           <p className="about-description">{content.about.paragraph}</p>
+          <p className="about-approach">
+            <span>{content.about.approachLabel}</span>
+            {content.about.approach}
+          </p>
           <dl className="about-details">
             {content.about.details.map((detail) => (
               <div key={detail.label}>
@@ -251,6 +344,33 @@ function AboutSection() {
               </div>
             ))}
           </dl>
+          <a
+            className="about-social-card"
+            href={content.contact.instagram.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className="about-social-label">
+              <ContactIcon name="instagram" />
+              {content.about.instagramLabel}
+            </span>
+            <span className="about-social-handle">{content.about.instagramHandle}</span>
+            <span className="about-social-arrow" aria-hidden="true">↗</span>
+          </a>
+          <div className="about-practice">
+            <p className="eyebrow">{content.about.practiceLabel}</p>
+            <div className="about-practice-grid">
+              {content.about.skills.map((skill, index) => (
+                <article className="about-practice-card" key={skill}>
+                  <div>
+                    <span>0{index + 1}</span>
+                    <span aria-hidden="true">↗</span>
+                  </div>
+                  <h3>{skill}</h3>
+                </article>
+              ))}
+            </div>
+          </div>
         </Reveal>
       </div>
     </section>
@@ -268,6 +388,56 @@ function ReelCard({
   onPlay: () => void;
   onClose: () => void;
 }) {
+  const poster = (
+    <>
+      <span className="reel-image">
+        <Image
+          src={reel.poster}
+          alt=""
+          fill
+          sizes="(max-width: 760px) 75vw, (max-width: 1080px) 33vw, 25vw"
+          unoptimized
+        />
+        <span className="reel-play" aria-hidden="true">
+          {reel.playExternally ? (
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path
+                d="M7 17 17 7M8 7h9v9"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.8"
+              />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M8 5.5v13l10-6.5z" />
+            </svg>
+          )}
+        </span>
+      </span>
+      <span className="reel-caption">
+        {reel.label}
+        {reel.playExternally ? " · Watch on Instagram" : ""}
+      </span>
+    </>
+  );
+
+  if (reel.playExternally) {
+    return (
+      <a
+        className="reel-card"
+        href={reel.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Watch ${reel.label} on Instagram`}
+      >
+        {poster}
+      </a>
+    );
+  }
+
   if (active) {
     return (
       <div className="reel-card">
@@ -302,21 +472,7 @@ function ReelCard({
       onClick={onPlay}
       aria-label={`${content.accessibility.playReel}: ${reel.label}`}
     >
-      <span className="reel-image">
-        <Image
-          src={reel.poster}
-          alt=""
-          fill
-          sizes="(max-width: 760px) 75vw, (max-width: 1080px) 33vw, 25vw"
-          unoptimized
-        />
-        <span className="reel-play" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path d="M8 5.5v13l10-6.5z" />
-          </svg>
-        </span>
-      </span>
-      <span className="reel-caption">{reel.label}</span>
+      {poster}
     </button>
   );
 }
@@ -334,7 +490,9 @@ function ReelsSection() {
         <div className="reels-intro">
           <p>{content.reels.introduction}</p>
           <a href={content.reels.viewAllUrl} target="_blank" rel="noopener noreferrer">
-            {content.reels.viewAllLabel} <span aria-hidden="true">↗</span>
+            <ContactIcon name="instagram" />
+            {content.reels.viewAllLabel}
+            <span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>
@@ -358,6 +516,56 @@ function isPlaceholder(value: string) {
   return /^\[[^\]]+\]$/.test(value);
 }
 
+type ContactIconName = "email" | "whatsapp" | "location" | "instagram" | "youtube";
+
+function ContactIcon({ name }: { name: ContactIconName }) {
+  return (
+    <svg
+      className="contact-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {name === "email" && (
+        <>
+          <rect x="3" y="5" width="18" height="14" rx="1.5" />
+          <path d="m4 7 8 6 8-6" />
+        </>
+      )}
+      {name === "whatsapp" && (
+        <>
+          <path d="M5.2 19.1 6 16.4A8 8 0 1 1 8 18.5l-2.8.6Z" />
+          <path d="M9 9.3c.4 2.4 2.3 4.3 4.7 4.7l1.2-1.2 2 1c-.2 1.5-1.5 2.5-3 2.1-3.8-1-6.3-3.5-7.3-7.3-.4-1.5.6-2.8 2.1-3l1 2-1.1 1.7Z" />
+        </>
+      )}
+      {name === "location" && (
+        <>
+          <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
+          <circle cx="12" cy="10" r="2.2" />
+        </>
+      )}
+      {name === "instagram" && (
+        <>
+          <rect x="3" y="3" width="18" height="18" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.5" cy="6.8" r="0.8" fill="currentColor" stroke="none" />
+        </>
+      )}
+      {name === "youtube" && (
+        <>
+          <rect x="3" y="5" width="18" height="14" rx="4" />
+          <path d="m10 9 5 3-5 3Z" fill="currentColor" stroke="none" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 function ContactSection({ year }: { year: number }) {
   const hasEmail = !isPlaceholder(content.contact.email);
   const phoneDigits = content.contact.whatsapp.replace(/\D/g, "");
@@ -374,16 +582,14 @@ function ContactSection({ year }: { year: number }) {
         </Reveal>
         <div className="contact-bottom">
           <div className="contact-details">
-            <div>
-              <span>{content.contact.labels.email}</span>
-              {hasEmail ? (
+            {hasEmail && (
+              <div>
+                <span><ContactIcon name="email" />{content.contact.labels.email}</span>
                 <a href={`mailto:${content.contact.email}`}>{content.contact.email}</a>
-              ) : (
-                <p>{content.contact.email}</p>
-              )}
-            </div>
+              </div>
+            )}
             <div>
-              <span>{content.contact.labels.whatsapp}</span>
+              <span><ContactIcon name="whatsapp" />{content.contact.labels.whatsapp}</span>
               {hasWhatsApp ? (
                 <a href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener noreferrer">
                   {content.contact.whatsapp}
@@ -393,13 +599,14 @@ function ContactSection({ year }: { year: number }) {
               )}
             </div>
             <div>
-              <span>{content.contact.labels.location}</span>
+              <span><ContactIcon name="location" />{content.contact.labels.location}</span>
               <p>{content.contact.location}</p>
             </div>
           </div>
           <div className="social-links">
             {[content.contact.instagram, content.contact.youtube].map((social) => (
               <a href={social.href} key={social.label} target="_blank" rel="noopener noreferrer">
+                <ContactIcon name={social.icon} />
                 {social.label}
                 <span aria-hidden="true">↗</span>
               </a>
@@ -437,8 +644,9 @@ function PortfolioContent({ year }: { year: number }) {
       <Navigation />
       <main id="main">
         <Hero />
-        <WorkSection onSelect={setActiveMedia} />
         <AboutSection />
+        <FeaturedFilmSection onSelect={setActiveMedia} />
+        <WorkSection onSelect={setActiveMedia} />
         <ReelsSection />
         <ContactSection year={year} />
       </main>

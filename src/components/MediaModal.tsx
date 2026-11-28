@@ -126,6 +126,12 @@ function FilmDetails({ item }: { item: FilmItem }) {
               <dd>{item.year}</dd>
             </div>
           ) : null}
+          {item.production ? (
+            <div>
+              <dt>{content.modal.productionLabel}</dt>
+              <dd>{item.production}</dd>
+            </div>
+          ) : null}
           {item.credits?.length ? (
             <div>
               <dt>{content.modal.creditsLabel}</dt>

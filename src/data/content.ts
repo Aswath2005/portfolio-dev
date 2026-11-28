@@ -3,6 +3,7 @@ export type ReelItem = {
   url: string;
   label: string;
   poster: string;
+  playExternally?: boolean;
 };
 
 export type FilmItem = {
@@ -12,6 +13,7 @@ export type FilmItem = {
   role: string;
   year?: string;
   description?: string;
+  production?: string;
   credits?: string[];
   behindTheScenes?: { src: string; alt: string }[];
 };
@@ -34,12 +36,14 @@ const reelItems: ReelItem[] = [
     url: "https://www.instagram.com/reel/DdMClN9hnQg/",
     label: "Reel 03",
     poster: "/reels/reel-3.jpg",
+    playExternally: true,
   },
   {
     id: "DdWSutMubJx",
     url: "https://www.instagram.com/reel/DdWSutMubJx/",
     label: "Reel 04",
     poster: "/reels/reel-4.jpg",
+    playExternally: true,
   },
   {
     id: "Ddy2zDgOoIp",
@@ -52,8 +56,11 @@ const reelItems: ReelItem[] = [
     url: "https://www.instagram.com/reel/DgPr1b8hSWl/",
     label: "Reel 06",
     poster: "/reels/reel-6.jpg",
+    playExternally: true,
   },
 ];
+
+const instagramProfileUrl = "https://www.instagram.com/devadathnn._/";
 
 const films: FilmItem[] = [
   {
@@ -71,6 +78,7 @@ const films: FilmItem[] = [
     subtitle: "Malayalam mythological mystery action short film",
     role: "Director · Story & Screenplay",
     year: "2026",
+    production: "AG Films",
   },
 ];
 
@@ -88,14 +96,14 @@ export const content = {
     availability: "Available for projects",
   },
   navigation: [
-    { label: "Work", href: "#work" },
     { label: "About", href: "#about" },
+    { label: "Work", href: "#work" },
     { label: "Reels", href: "#reels" },
     { label: "Contact", href: "#contact" },
   ],
   hero: {
     title: "Devadathan S B",
-    role: "Cinematographer · Director · Story Writer",
+    role: "01 / Cinematographer · Director · Story Writer",
     tagline: "Visuals that tell stories.",
     introduction:
       "Based in Kerala, India. Four years of experience across cinematography, direction and story writing.",
@@ -111,13 +119,21 @@ export const content = {
     heading: "Selected work",
     introduction:
       "A selection of films and moving images. Open a project to view the film and available details.",
+    featuredLabel: "03 / Featured film",
+    featuredAction: "Play film",
     films,
   },
   about: {
-    eyebrow: "A little about me",
+    eyebrow: "02 / Behind the lens",
     heading: "Behind the lens",
     paragraph:
       "Devadathan S B is a cinematographer, director and story writer based in Kerala, India. He has four years of experience and completed a 1-year Diploma in Cinematography in 2022.",
+    approachLabel: "Approach",
+    approach: "Visuals that tell stories.",
+    instagramLabel: "Follow the work",
+    instagramHandle: "@devadathnn._",
+    practiceLabel: "Core practice",
+    skills: ["Cinematography", "Direction", "Story Writing"],
     details: [
       { label: "Experience", value: "4 years" },
       { label: "Education", value: "1-year Diploma in Cinematography · 2022" },
@@ -129,29 +145,31 @@ export const content = {
     },
   },
   reels: {
-    eyebrow: "Short-form work",
+    eyebrow: "05 / Short-form work",
     heading: "Reels",
     introduction: "A selection of work shared on Instagram.",
     viewAllLabel: "View all on Instagram",
-    viewAllUrl: "https://www.instagram.com/reel/DbswuFdyRnB/",
+    viewAllUrl: instagramProfileUrl,
     closePlayerLabel: "Close reel player",
     items: reelItems,
   },
   contact: {
-    eyebrow: "Available for freelance projects",
-    heading: "Have a story to tell?",
-    statement: "Let’s create something worth watching.",
+    eyebrow: "06 / Available for freelance projects",
+    heading: "Every story deserves to be seen.",
+    statement: "Have a project in mind? Let's bring your vision to life.",
     introduction:
       "For freelance work, collaborations and enquiries, get in touch.",
     email: "[EMAIL]",
-    whatsapp: "[NUMBER]",
+    whatsapp: "+91 70341 20379",
     instagram: {
       label: "Instagram",
-      href: "https://www.instagram.com/reel/DbswuFdyRnB/",
+      href: instagramProfileUrl,
+      icon: "instagram",
     },
     youtube: {
       label: "YouTube",
       href: "https://www.youtube.com/watch?v=8iS1bQ3XNyM",
+      icon: "youtube",
     },
     labels: {
       email: "Email",
@@ -171,5 +189,6 @@ export const content = {
     roleLabel: "Role",
     yearLabel: "Year",
     creditsLabel: "Credits",
+    productionLabel: "Production",
   },
 } as const;

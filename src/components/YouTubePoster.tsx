@@ -7,9 +7,15 @@ type Props = {
   id: string;
   title: string;
   className?: string;
+  priority?: boolean;
 };
 
-export default function YouTubePoster({ id, title, className = "" }: Props) {
+export default function YouTubePoster({
+  id,
+  title,
+  className = "",
+  priority = false,
+}: Props) {
   const [useFallback, setUseFallback] = useState(false);
   const quality = useFallback ? "hqdefault" : "maxresdefault";
 
@@ -18,6 +24,7 @@ export default function YouTubePoster({ id, title, className = "" }: Props) {
       src={`https://img.youtube.com/vi/${id}/${quality}.jpg`}
       alt={title}
       fill
+      priority={priority}
       sizes="(max-width: 760px) 100vw, 80vw"
       unoptimized
       className={className}
