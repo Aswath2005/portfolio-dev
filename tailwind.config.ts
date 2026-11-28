@@ -7,9 +7,11 @@ const config: Config = {
       colors: {
         background: "var(--background)",
         surface: "var(--surface)",
+        "surface-raised": "var(--surface-raised)",
         text: "var(--text)",
         muted: "var(--muted)",
         accent: "var(--accent)",
+        "accent-cool": "var(--accent-cool)",
         border: "var(--border)",
       },
       fontFamily: {
