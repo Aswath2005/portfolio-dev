@@ -1560,7 +1560,7 @@ button:focus-visible {
   }
 
   .hero-section {
-    min-height: clamp(460px, 82svh, 720px);
+    min-height: min(460px, 100svh);
     align-items: flex-start;
   }
 
@@ -1579,7 +1579,7 @@ button:focus-visible {
 
   .hero-content {
     width: calc(100% - 40px);
-    padding: 106px 0 54px;
+    padding: 96px 0 32px;
   }
 
   .hero-content h1 {
