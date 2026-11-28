@@ -327,6 +327,10 @@ function AboutSection() {
             sizes="(max-width: 760px) 100vw, 42vw"
             unoptimized
           />
+          <div className="about-image-lens-data" aria-hidden="true">
+            <span className="about-image-aperture">f/1.4</span>
+            <span className="about-image-focal-length">50 mm</span>
+          </div>
         </Reveal>
         <Reveal className="about-copy" delay={0.1}>
           <p className="eyebrow">{content.about.eyebrow}</p>

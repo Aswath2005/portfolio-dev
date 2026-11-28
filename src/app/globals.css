@@ -756,6 +756,61 @@ button:focus-visible {
   border: 1px solid var(--border);
   background: var(--background);
   aspect-ratio: 0.78;
+  box-shadow: 0 20px 48px rgba(var(--background-rgb), 0.22);
+}
+
+.about-image::before,
+.about-image::after {
+  position: absolute;
+  inset: 15px;
+  content: "";
+  pointer-events: none;
+}
+
+.about-image::before {
+  z-index: 1;
+  border: 1px solid rgba(var(--text-rgb), 0.28);
+}
+
+.about-image::after {
+  z-index: 2;
+  background:
+    linear-gradient(var(--accent), var(--accent)) left top / 24px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) left top / 2px 24px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right top / 24px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right top / 2px 24px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) left bottom / 24px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) left bottom / 2px 24px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right bottom / 24px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right bottom / 2px 24px no-repeat;
+}
+
+.about-image-lens-data {
+  position: absolute;
+  z-index: 3;
+  top: 29px;
+  left: 29px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-shadow: 0 2px 12px rgba(var(--background-rgb), 0.8);
+}
+
+.about-image-aperture {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.1vw, 27px);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.about-image-focal-length {
+  padding-left: 12px;
+  border-left: 1px solid rgba(var(--text-rgb), 0.48);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
 }
 
 .about-image img {
